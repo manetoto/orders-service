@@ -1,0 +1,300 @@
+openapi: 3.0.3
+info:
+  title: orders-service API
+  version: "1.0"
+  description: REST API for orders-service.
+servers:
+  - url: http://localhost:8080/api/orders-service
+paths:
+  /orders:
+    post:
+      summary: Create order
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRequest"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      summary: List orders
+      operationId: listOrders
+      parameters:
+        - name: customerId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: orderId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OrderResponse"
+  /orders/{id}:
+    get:
+      summary: Get order by Mongo ID
+      operationId: getOrderById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "400":
+          description: Invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      summary: Update order by Mongo ID
+      operationId: updateOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRequestUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "400":
+          description: Invalid ID or request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Delete order by Mongo ID
+      operationId: deleteOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "400":
+          description: Invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /orders/status:
+    get:
+      summary: Get order status by orderId
+      operationId: getOrderStatus
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderStatusResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /orders/count:
+    get:
+      summary: Count orders by date range
+      operationId: countOrdersByDateRange
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: Count response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderCountResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    OrderRequest:
+      type: object
+      required:
+        - orderId
+        - customerId
+        - customerPhoneNumber
+        - status
+        - items
+      properties:
+        orderId:
+          type: string
+        customerId:
+          type: string
+        customerPhoneNumber:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+        ts:
+          type: string
+          format: date-time
+    OrderRequestUpdate:
+      type: object
+      properties:
+        orderId:
+          type: string
+        customerId:
+          type: string
+        customerPhoneNumber:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+        ts:
+          type: string
+          format: date-time
+    OrderResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+        orderId:
+          type: string
+        customerId:
+          type: string
+        customerPhoneNumber:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+        ts:
+          type: string
+          format: date-time
+    OrderStatusResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+    OrderCountResponse:
+      type: object
+      properties:
+        from:
+          type: string
+          format: date-time
+        to:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          format: int64
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          format: int32
+        error:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string

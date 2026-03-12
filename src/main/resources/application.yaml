@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: orders-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,metrics,prometheus"
+  endpoint:
+    health:
+      show-details: "when_authorized"
+  info:
+    env:
+      enabled: true
+  metrics:
+    enable:
+      all: false
+      orders.controller.requests: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+app:
+  mongodb:
+    uri: mongodb://localhost:27017
+    database: orders-hacom
+  webflux:
+    port: 8080
+  smpp:
+    enabled: false
+    host: smpp.example.com
+    port: 2775
+    system-id: smpp-user
+    password: smpp-pass
+    system-type: ""
+    source-address: "HACOM"
+    source-ton: 3
+    source-npi: 0
+    dest-ton: 1
+    dest-npi: 1
+    bind-timeout-millis: 10000
+    request-timeout-millis: 10000

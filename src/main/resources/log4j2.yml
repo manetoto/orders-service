@@ -1,0 +1,28 @@
+Configuration:
+  status: WARN
+  name: OrdersServiceLog4j2
+
+  Properties:
+    Property:
+      - name: LOG_PATTERN
+        value: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [%t] %-5level %logger{36} - %msg%n"
+
+  Appenders:
+    Console:
+      name: Console
+      target: SYSTEM_OUT
+      PatternLayout:
+        pattern: "${LOG_PATTERN}"
+
+  Loggers:
+    Root:
+      level: INFO
+      AppenderRef:
+        - ref: Console
+
+    Logger:
+      - name: com.hacom
+        level: INFO
+        additivity: false
+        AppenderRef:
+          - ref: Console
